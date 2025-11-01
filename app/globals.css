@@ -1,21 +1,130 @@
 @import "tailwindcss";
 
+/**
+ * Design System - Color Tokens
+ * All colors centralized for easy theming and maintenance
+ */
+
 :root {
+  /* Base colors */
   --background: #ffffff;
   --foreground: #171717;
+  
+  /* Brand colors */
+  --color-primary-50: #eff6ff;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  
+  /* Success colors */
+  --color-success-50: #f0fdf4;
+  --color-success-200: #bbf7d0;
+  --color-success-800: #166534;
+  
+  /* Danger colors */
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-600: #dc2626;
+  --color-danger-950: #450a0a;
+  
+  /* Neutral/Gray colors */
+  --color-neutral-50: #f9fafb;
+  --color-neutral-200: #e5e7eb;
+  --color-neutral-300: #d1d5db;
+  --color-neutral-400: #9ca3af;
+  --color-neutral-500: #6b7280;
+  --color-neutral-600: #4b5563;
+  --color-neutral-700: #374151;
+  --color-neutral-800: #1f2937;
+  --color-neutral-900: #111827;
+  --color-neutral-950: #030712;
+  
+  /* Semantic colors - Light mode */
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-text-primary: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-border-subtle: #f3f4f6;
 }
 
 @theme inline {
+  /* Base */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  
+  /* Brand - Primary */
+  --color-primary-50: var(--color-primary-50);
+  --color-primary-500: var(--color-primary-500);
+  --color-primary-600: var(--color-primary-600);
+  
+  /* Success */
+  --color-success-50: var(--color-success-50);
+  --color-success-200: var(--color-success-200);
+  --color-success-800: var(--color-success-800);
+  
+  /* Danger */
+  --color-danger-50: var(--color-danger-50);
+  --color-danger-200: var(--color-danger-200);
+  --color-danger-600: var(--color-danger-600);
+  --color-danger-950: var(--color-danger-950);
+  
+  /* Neutral */
+  --color-neutral-50: var(--color-neutral-50);
+  --color-neutral-200: var(--color-neutral-200);
+  --color-neutral-300: var(--color-neutral-300);
+  --color-neutral-400: var(--color-neutral-400);
+  --color-neutral-500: var(--color-neutral-500);
+  --color-neutral-600: var(--color-neutral-600);
+  --color-neutral-700: var(--color-neutral-700);
+  --color-neutral-800: var(--color-neutral-800);
+  --color-neutral-900: var(--color-neutral-900);
+  --color-neutral-950: var(--color-neutral-950);
+  
+  /* Semantic tokens */
+  --color-surface: var(--color-surface);
+  --color-surface-elevated: var(--color-surface-elevated);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  
+  /* Fonts */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Base colors - Dark mode */
     --background: #0a0a0a;
     --foreground: #ededed;
+    
+    /* Brand colors - Dark mode (slightly adjusted for contrast) */
+    --color-primary-50: #1e3a8a;
+    --color-primary-500: #60a5fa;
+    --color-primary-600: #3b82f6;
+    
+    /* Success colors - Dark mode */
+    --color-success-50: #14532d;
+    --color-success-200: #15803d;
+    --color-success-800: #86efac;
+    
+    /* Danger colors - Dark mode */
+    --color-danger-50: #7f1d1d;
+    --color-danger-200: #991b1b;
+    --color-danger-600: #f87171;
+    --color-danger-950: #450a0a;
+    
+    /* Semantic colors - Dark mode */
+    --color-surface: #111827;
+    --color-surface-elevated: #1f2937;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #d1d5db;
+    --color-text-muted: #9ca3af;
+    --color-border: #374151;
+    --color-border-subtle: #1f2937;
   }
 }
 

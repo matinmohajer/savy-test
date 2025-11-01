@@ -1,103 +1,142 @@
-import Image from "next/image";
+/**
+ * List Manager - Main page component
+ * Refactored with service layer and improved separation of concerns
+ */
+
+'use client';
+
+import { useState, useMemo } from 'react';
+import { Header } from '@/components/Header';
+import { EmptyState } from '@/components/EmptyState';
+import { ItemCard } from '@/components/ItemCard';
+import { ItemFormModal } from '@/components/ItemFormModal';
+import { Alert } from '@/components/ui';
+import { useItemsStore } from '@/lib/useItemsStore';
+import { Item } from '@/lib/types';
+import { ItemFormValues } from '@/lib/validators';
+import { MESSAGES, UI_TEXT } from '@/lib/constants';
+import { APP_CONFIG } from '@/lib/config';
+import { createItem, updateItem, sortItemsByDate } from '@/lib/services/itemService';
+
+type ModalState = {
+  open: boolean;
+  mode: 'create' | 'edit';
+  item?: Item;
+};
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const { items, loaded, addItem, updateItem: updateStoreItem, deleteItem, titleExists } = useItemsStore();
+  const [modalState, setModalState] = useState<ModalState>({
+    open: false,
+    mode: 'create',
+  });
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+  // Sort items using service layer
+  const sortedItems = useMemo(() => sortItemsByDate(items), [items]);
+
+  const handleOpenCreateModal = () => {
+    setModalState({ open: true, mode: 'create' });
+  };
+
+  const handleOpenEditModal = (item: Item) => {
+    setModalState({ open: true, mode: 'edit', item });
+  };
+
+  const handleCloseModal = () => {
+    setModalState({ open: false, mode: 'create', item: undefined });
+  };
+
+  const handleFormSubmit = (formData: ItemFormValues) => {
+    if (modalState.mode === 'create') {
+      // Use service layer to create item
+      const newItem = createItem(formData);
+      addItem(newItem);
+      showSuccessMessage(MESSAGES.SUCCESS.ITEM_CREATED);
+    } else if (modalState.mode === 'edit' && modalState.item) {
+      // Use service layer to update item
+      const updatedItem = updateItem(modalState.item, formData);
+      updateStoreItem(updatedItem);
+      showSuccessMessage(MESSAGES.SUCCESS.ITEM_UPDATED);
+    }
+    handleCloseModal();
+  };
+
+  const handleDelete = (item: Item) => {
+    // Use config for feature flag
+    const message = APP_CONFIG.FEATURES.CONFIRM_DELETE
+      ? MESSAGES.CONFIRMATION.DELETE_ITEM
+      : null;
+    
+    const confirmed = message ? window.confirm(message) : true;
+    
+    if (confirmed) {
+      deleteItem(item.id);
+      showSuccessMessage(MESSAGES.SUCCESS.ITEM_DELETED);
+    }
+  };
+
+  const showSuccessMessage = (message: string) => {
+    setSuccessMessage(message);
+    setTimeout(() => {
+      setSuccessMessage(null);
+    }, APP_CONFIG.UI.SUCCESS_MESSAGE_DURATION);
+  };
+
+  // Show loading state on initial load
+  if (!loaded) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header onCreateClick={handleOpenCreateModal} />
+        <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="text-center text-text-muted">
+            {UI_TEXT.LOADING.DEFAULT}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header onCreateClick={handleOpenCreateModal} />
+
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Success message */}
+        {successMessage && (
+          <div className="mb-6">
+            <Alert variant="success" onClose={() => setSuccessMessage(null)}>
+              {successMessage}
+            </Alert>
+          </div>
+        )}
+
+        {/* Items list or empty state */}
+        {sortedItems.length === 0 ? (
+          <EmptyState onCreateClick={handleOpenCreateModal} />
+        ) : (
+          <div className="space-y-4">
+            {sortedItems.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                onEdit={handleOpenEditModal}
+                onDelete={handleDelete}
+              />
+            ))}
+          </div>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+      {/* Modal for create/edit */}
+      <ItemFormModal
+        open={modalState.open}
+        mode={modalState.mode}
+        initial={modalState.item}
+        onClose={handleCloseModal}
+        onSubmit={handleFormSubmit}
+        titleExists={titleExists}
+      />
     </div>
   );
 }
